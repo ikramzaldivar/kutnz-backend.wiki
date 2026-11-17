@@ -1,6 +1,7 @@
 **kut.nz** · https://kut.nz
 
 - [Propuesta y documentación](Home)
+- [Documento final](Documento-final)
 - [Tablero (GitHub Project)](https://github.com/users/ikramzaldivar/projects/1)
 
 **Repositorios**
