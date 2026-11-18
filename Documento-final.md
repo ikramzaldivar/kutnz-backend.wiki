@@ -229,12 +229,11 @@ La única excepción es que la administradora del repo puede hacer merge de un P
 
 *El merge queda bloqueado hasta que alguien con permiso de escritura apruebe; los checks ya pasaron.*
 
-PRs abiertos con esta estrategia:
+PRs hechos con esta estrategia, todos aprobados por Juan Pablo antes del merge:
 - `kutnz-infra#21`: roles OIDC con el claim `sub` inmutable de GitHub;
 - `kutnz-backend#56`: el script de deploy ignora los `\r` del `user_data`;
-- `kutnz-backend#57`: no mandar a Sentry los logs de acceso, que traen IPs.
-
-Los tres tienen sus checks en verde y esperan la revisión de un integrante del equipo.
+- `kutnz-backend#57`: no mandar a Sentry los logs de acceso, que traen IPs;
+- `kutnz-frontend#12`: etiqueta «IDC 2026» junto al logo, el cambio de punta a punta de la sección 11.
 
 ## 10. Pipelines
 
@@ -279,7 +278,7 @@ GitHub Actions no guarda llaves de AWS. Cada job pide a GitHub un token OIDC y l
 
 ![Environment prod](capturas/14_environment_prod.png)
 
-*Environment `prod` de `kutnz-backend`: revisores obligatorios (Ikram y Juan Pablo) y solo se despliega desde `main`.*
+*Environment `prod` de `kutnz-backend`: revisores obligatorios (Ikram, Juan Pablo y Rodrigo) y solo se despliega desde `main`.*
 
 ![Variables del environment prod](capturas/15_environment_variables.png)
 
@@ -320,6 +319,34 @@ GitHub Actions no guarda llaves de AWS. Cada job pide a GitHub un token OIDC y l
 ![kut.nz en Prod](capturas/18_prod_kut_nz.png)
 
 *https://kut.nz (Prod), con una sesión de administrador iniciada.*
+
+### Un cambio de Dev a Prod (PR `kutnz-frontend#12`)
+
+Para probar el flujo completo se agregó una etiqueta amarilla «IDC 2026» junto al logo (`static/kut.css`), con la tarea `kutnz-frontend#11`:
+
+1. Rama `feature/11-etiqueta-idc` y PR #12 con `Closes #11`. El CI validó el frontend.
+2. Juan Pablo aprobó el PR y se hizo merge a `main`.
+3. El pipeline publicó el cambio en Dev **sin aprobación**. En ese momento Prod seguía sin la etiqueta.
+
+![El cambio ya se ve en Dev](capturas/25_cambio_dev_idc.png)
+
+*https://dev.kut.nz con la etiqueta «IDC 2026» después del merge.*
+
+![Prod antes de aprobar](capturas/26_prod_antes_aprobacion.png)
+
+*https://kut.nz al mismo tiempo: Prod no cambia hasta que alguien aprueba.*
+
+4. Se aprobó el environment `prod` ("Review deployments" → Approve) y el mismo artefacto se publicó en Prod.
+
+![Pipeline aprobado](capturas/28_pipeline_front_aprobado.png)
+
+*Corrida del pipeline después de la aprobación: Build, Deploy Dev y Deploy Prod en verde.*
+
+![El cambio ya se ve en Prod](capturas/27_cambio_prod_idc.png)
+
+*https://kut.nz con la etiqueta después de aprobar.*
+
+En el backend se siguió el mismo camino con los PR #56 y #57: después de aprobar Prod, `https://kut.nz/healthz` responde `X-Kut-Version: f63dfa8`, el mismo commit que pasó por Dev.
 
 ## 12. APM con Sentry
 
@@ -385,13 +412,13 @@ Notas:
 | --- | --- | --- |
 | Documentación de la propuesta en Wiki | Sección 8 | Cumplido |
 | Plan de trabajo: PBI, historias y tareas | Sección 7 | Cumplido |
-| Ambientes Dev y Prod para backend y frontend | Secciones 10 y 11 | Dev en ambos repos; Prod espera aprobación |
+| Ambientes Dev y Prod para backend y frontend | Secciones 10 y 11 | Cumplido |
 | Estrategia de ramas (ramas y PR, sin commits directos a `main`) | Sección 9 | Cumplido |
 | Pipeline de backend con UAT y cobertura | Sección 10 | Cumplido |
-| Pipeline de frontend en ambos ambientes | Sección 10 | Dev cumplido; Prod espera aprobación |
-| Se ve el cambio en Dev | Secciones 11 y 16 | [[PENDIENTE: PR de la demo en vivo]] |
-| Aprobación hacia Prod | Secciones 10 y 16 | Environment `prod` con revisores configurado; [[PENDIENTE: aprobar en la demo]] |
-| Se ve el cambio en Prod | Sección 16 | [[PENDIENTE: después de aprobar]] |
+| Pipeline de frontend en ambos ambientes | Sección 10 | Cumplido |
+| Se ve el cambio en Dev | Sección 11 (PR #12) | Cumplido |
+| Aprobación hacia Prod | Secciones 10 y 11 | Cumplido |
+| Se ve el cambio en Prod | Sección 11 (PR #12) | Cumplido |
 | Monitoreo APM: trazas, errores y mensajes | Sección 12 | Cumplido |
 | Métricas: CPU, memoria y requests | Sección 13 | Cumplido |
 | Repo de infraestructura con Terraform | Sección 6 | Cumplido |
@@ -402,13 +429,12 @@ Notas:
 2. Mostrar el tablero y la estrategia de ramas (secciones 7 y 9).
 3. En `kutnz-frontend`, crear la rama `feature/10-cambio-demo`, hacer un cambio visible en `app.js` o `kut.css` y abrir el PR con `Closes #10`. El CI corre la validación.
 4. Otro integrante **aprueba el PR** y se hace merge.
-5. El pipeline despliega a **Dev**. Mostrar las pruebas unitarias del backend (sección 10) y abrir https://dev.kut.nz para ver el cambio. [[PENDIENTE: captura del cambio en Dev]]
-6. **Aprobar Prod** ("Review deployments" → Approve) y abrir https://kut.nz para ver el cambio en producción. [[PENDIENTE: captura del cambio en Prod]]
+5. El pipeline despliega a **Dev**. Mostrar las pruebas unitarias del backend (sección 10) y abrir https://dev.kut.nz para ver el cambio. Así se vio en el ensayo: sección 11.
+6. **Aprobar Prod** ("Review deployments" → Approve) y abrir https://kut.nz para ver el cambio en producción. Así se vio en el ensayo: sección 11.
 7. En Sentry, mostrar una traza, un error y un mensaje: abrir `/_apm/error` y `/_apm/message` en Dev (sección 12).
 8. En CloudWatch, mostrar CPU, memoria y requests (sección 13).
 
-## 17. Pendientes antes de la presentación
+## 17. Antes y después de la presentación
 
-- [[PENDIENTE]] Revisar y hacer merge de `kutnz-backend#56`, `kutnz-backend#57` y `kutnz-infra#21`, y aprobar el despliegue a Prod del backend y del frontend.
-- [[PENDIENTE]] Agregar a Rodrigo (`rodrigoMartinDelCampo`) como revisor de `prod` e `infra` cuando acepte la invitación.
+- Dev se apagó al terminar el ensayo para no generar costo.
 - Antes de la demo, encender Dev (*Run workflow* → `apply` en `kutnz-infra`) y Prod (`deploy.sh` del repo `kutnz`). Después, apagarlos para no generar costo.
