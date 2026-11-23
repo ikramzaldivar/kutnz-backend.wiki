@@ -403,8 +403,11 @@ Notas:
 | --- | --- | --- |
 | `Not authorized to perform sts:AssumeRoleWithWebIdentity` en el primer deploy | GitHub firma el claim `sub` con el formato inmutable `repo:usuario@id/repo@id:...` | Se actualizaron las políticas de confianza de los roles (PR `kutnz-infra#21`) |
 | El plan del PR se quedaba en `pending` | Compartía el grupo de concurrencia con un apply que esperaba aprobación | Cada PR tiene su propio grupo de concurrencia |
-| `invalid reference format ... kutnz-dev:latest\r` | La plantilla de lanzamiento se generó desde Windows con CRLF | Se normalizó el `user_data` de Dev a LF y el script ignora `\r` (PR `kutnz-backend#56`) |
+| `Password required` al publicar en Docker Hub (primera corrida del backend) | Todavía no existía el secret `DOCKERHUB_TOKEN` en el repo | Se creó un token de acceso de Docker Hub con permisos de lectura y escritura y se guardó como secret del repo |
+| `invalid reference format ... kutnz-dev:latest\r` | La plantilla de lanzamiento se generó desde Windows con CRLF | Se normalizó el `user_data` de Dev a LF, el script ignora `\r` (PR `kutnz-backend#56`) y los repos usan `core.autocrlf=false` |
 | Sentry recibía IPs en los logs | El logger `uvicorn.access` incluye la IP del visitante | `ignore_logger("uvicorn.access")` con su prueba (PR `kutnz-backend#57`) |
+| `InvalidLaunchTemplateId.Malformed: Malformed launch template Id: None` en *Deploy Dev* | Se hizo merge a `main` con Dev apagado: no existe el ASG del que se lee la plantilla | Encender Dev (`apply` en `kutnz-infra`) y volver a correr el job fallido (*Re-run failed jobs*) |
+| `InvalidClientTokenId` al usar Terraform o la AWS CLI desde una máquina local | La llave de acceso local ya no era válida | Los pipelines no dependen de ella (usan OIDC). Para trabajar en local, se vuelve a configurar el perfil `kutnz` |
 
 ## 15. Cumplimiento de la rúbrica
 
